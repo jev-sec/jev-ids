@@ -34,7 +34,10 @@ class KController:
     """One k per Category, while a Category without feedback keeps its k."""
 
     def __init__(self, categories: Sequence[str], beta: float = BETA) -> None:
-        """Every Category starts at K_START, and an error multiplies its k by `beta`."""
+        """Every Category starts at K_START, and an error multiplies its k by `beta`, which is at least 1 so an error never lowers k."""
+        # Refusing a β below 1, which takes k under K_MIN, and NaN, which no comparison orders.
+        if not beta >= 1:
+            raise ValueError(f"beta {beta}: at least 1, so an error never lowers k")
         self.k = dict.fromkeys(categories, K_START)
         self.beta = beta
 
