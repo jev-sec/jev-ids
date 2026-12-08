@@ -37,6 +37,17 @@ def test_an_error_doubles_k_up_to_eight() -> None:
         assert tripled.k["dos"] == expected
 
 
+def test_a_beta_below_one_is_refused() -> None:
+    # Refusing what would take k under K_MIN on an error, and at β = 0 divide by zero on the next success.
+    for beta in (0.0, 0.5, -2.0, math.nan):
+        with pytest.raises(ValueError, match="beta"):
+            controller.KController(CATEGORIES, beta=beta)
+    # Keeping k as it was under β = 1, the smallest factor allowed.
+    kept = controller.KController(CATEGORIES, beta=1.0)
+    kept.feedback(row("dos", "normal"))
+    assert kept.k["dos"] == 1.0
+
+
 def test_a_success_removes_one_over_k_down_to_one() -> None:
     kc = controller.KController(CATEGORIES)
     kc.k["dos"] = 8.0
